@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Reise-Begleiter">
+<meta name="theme-color" content="#0f1923">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>Reise-Begleiter Portugal</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: linear-gradient(160deg, #0f1923 0%, #1a2d3d 55%, #0f2318 100%);
+    min-height: 100vh;
+    font-family: Georgia, 'Times New Roman', serif;
+    color: #fff;
+    padding: env(safe-area-inset-top, 0) 0 env(safe-area-inset-bottom, 0) 0;
+  }
+
+  .app { max-width: 480px; margin: 0 auto; padding: 0 0 40px 0; }
+
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    background: rgba(255,255,255,0.03);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    backdrop-filter: blur(12px);
+  }
+  .header-icon { font-size: 26px; }
+  .header-title { font-size: 17px; font-weight: bold; color: #e8d5a3; letter-spacing: 0.5px; }
+  .header-sub { font-size: 11px; color: rgba(255,255,255,0.35); margin-top: 2px; }
+
+  .screen { display: none; padding: 22px 20px; }
+  .screen.active { display: block; }
+
+  .intro { color: rgba(255,255,255,0.6); font-size: 14px; line-height: 1.75; margin-bottom: 22px; }
+
+  .loc-badge {
+    display: inline-block;
+    background: rgba(232,213,163,0.1);
+    border: 1px solid rgba(232,213,163,0.25);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 12px;
+    color: #e8d5a3;
+    margin-bottom: 18px;
+  }
+
+  .input-group { margin-bottom: 6px; }
+  .input-label {
+    display: block;
+    font-size: 11px;
+    color: rgba(255,255,255,0.35);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+  .input-row { display: flex; gap: 8px; }
+  input[type="text"] {
+    flex: 1;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 10px;
+    padding: 13px 14px;
+    color: #fff;
+    font-size: 15px;
+    outline: none;
+    font-family: Georgia, serif;
+    -webkit-appearance: none;
+  }
+  input[type="text"]:focus { border-color: rgba(232,213,163,0.5); }
+  input[type="text"]::placeholder { color: rgba(255,255,255,0.25); }
+
+  .btn-main {
+    background: #e8d5a3;
+    color: #1a2d3d;
+    border: none;
+    border-radius: 10px;
+    padding: 13px 18px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    font-family: Georgia, serif;
+    white-space: nowrap;
+    min-height: 48px;
+    touch-action: manipulation;
+  }
+  .btn-main:disabled { opacity: 0.5; }
+  .btn-main.full { width: 100%; margin-top: 8px; }
+
+  .btn-sec {
+    flex: 1;
+    background: rgba(232,213,163,0.1);
+    border: 1px solid rgba(232,213,163,0.28);
+    border-radius: 10px;
+    padding: 13px;
+    color: #e8d5a3;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: Georgia, serif;
+    min-height: 48px;
+    touch-action: manipulation;
+  }
+  .btn-sec:disabled { opacity: 0.5; }
+
+  .btn-ghost {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.13);
+    border-radius: 10px;
+    padding: 13px 16px;
+    color: rgba(255,255,255,0.45);
+    font-size: 13px;
+    cursor: pointer;
+    font-family: Georgia, serif;
+    min-height: 48px;
+    touch-action: manipulation;
+  }
+
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  .btn-row-stack { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+
+  .card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 18px;
+  }
+  .card-day { font-size: 11px; color: rgba(255,255,255,0.35); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+  .card-title { font-size: 21px; font-weight: bold; color: #e8d5a3; margin-bottom: 4px; }
+  .card-type { font-size: 12px; color: rgba(255,255,255,0.38); font-style: italic; margin-bottom: 14px; }
+  .card-desc { font-size: 14px; color: rgba(255,255,255,0.75); line-height: 1.75; margin-bottom: 14px; }
+
+  .highlight {
+    background: rgba(100,200,120,0.08);
+    border: 1px solid rgba(100,200,120,0.2);
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.68);
+    line-height: 1.6;
+    margin-bottom: 14px;
+  }
+
+  .maps-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: rgba(66,133,244,0.12);
+    border: 1px solid rgba(66,133,244,0.28);
+    border-radius: 10px;
+    padding: 12px 16px;
+    color: #7ab4f5;
+    text-decoration: none;
+    font-size: 14px;
+    font-family: Georgia, serif;
+    min-height: 48px;
+  }
+
+  .history { margin-top: 18px; border-top: 1px solid rgba(255,255,255,0.07); padding-top: 14px; }
+  .history-title { font-size: 11px; color: rgba(255,255,255,0.28); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; }
+  .history-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .h-day { font-size: 11px; color: rgba(255,255,255,0.28); width: 44px; flex-shrink: 0; }
+  .h-name { flex: 1; font-size: 13px; color: rgba(255,255,255,0.6); }
+  .h-km { font-size: 11px; color: rgba(255,255,255,0.28); flex-shrink: 0; }
+  .h-map { color: rgba(255,255,255,0.38); text-decoration: none; font-size: 15px; padding: 4px; }
+
+  .loading-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15,25,35,0.85);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 16px;
+    backdrop-filter: blur(4px);
+  }
+  .loading-overlay.active { display: flex; }
+  .spinner {
+    width: 40px; height: 40px;
+    border: 3px solid rgba(232,213,163,0.15);
+    border-top-color: #e8d5a3;
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text { color: rgba(255,255,255,0.5); font-size: 14px; }
+
+  .error-msg {
+    display: none;
+    color: #ff8a8a;
+    font-size: 13px;
+    margin-top: 12px;
+    padding: 10px 14px;
+    background: rgba(255,100,100,0.08);
+    border-radius: 8px;
+    line-height: 1.5;
+  }
+  .error-msg.active { display: block; }
+
+  .empty { color: rgba(255,255,255,0.25); font-style: italic; text-align: center; padding: 30px 0; font-size: 14px; }
+
+  .install-hint {
+    margin: 16px 0 0 0;
+    padding: 11px 14px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.35);
+    line-height: 1.6;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div id="loading" class="loading-overlay">
+  <div class="spinner"></div>
+  <div class="loading-text" id="loading-text">Einen Moment...</div>
+</div>
+
+<div class="app">
+  <div class="header">
+    <div class="header-icon">🧭</div>
+    <div>
+      <div class="header-title">Reise-Begleiter</div>
+      <div class="header-sub">Portugal · Camper · Entdeckungen</div>
+    </div>
+  </div>
+
+  <!-- SCREEN: HOME -->
+  <div id="screen-home" class="screen active">
+    <p class="intro">
+      Wo bist du gerade? Gib deinen aktuellen Aufenthaltsort ein und ich begleite dich täglich
+      mit einem Ausflugstipp aus der Umgebung – mit wachsendem Radius, solange du dort bleibst.
+    </p>
+    <div class="input-group">
+      <label class="input-label">Dein aktueller Aufenthaltsort</label>
+      <div class="input-row">
+        <input type="text" id="home-input" placeholder="z.B. Lagoa de Santo André" />
+        <button class="btn-main" onclick="startBase()">Los →</button>
+      </div>
+    </div>
+    <div id="home-error" class="error-msg"></div>
+    <div class="install-hint">💡 Chrome-Menü → „Zum Startbildschirm hinzufügen" → als App speichern</div>
+  </div>
+
+  <!-- SCREEN: BASIS-INFO -->
+  <div id="screen-base" class="screen">
+    <div id="base-badge" class="loc-badge"></div>
+    <div class="card">
+      <div class="card-type" id="base-charakter"></div>
+      <p class="card-desc" id="base-desc"></p>
+      <div class="highlight" id="base-umgebung" style="display:none">
+        <span>🗺</span> <span id="base-umgebung-text"></span>
+      </div>
+    </div>
+    <button class="btn-main full" onclick="goToDaily()">Ersten Ausflugstipp →</button>
+  </div>
+
+  <!-- SCREEN: TÄGLICHER TIPP -->
+  <div id="screen-daily" class="screen">
+    <div id="daily-badge" class="loc-badge"></div>
+
+    <div class="card" id="daily-card" style="display:none">
+      <div class="card-day" id="daily-day-label"></div>
+      <div class="card-title" id="daily-title"></div>
+      <div class="card-type" id="daily-type"></div>
+      <p class="card-desc" id="daily-desc"></p>
+      <div class="highlight" id="daily-highlight" style="display:none">
+        <span>💡</span> <span id="daily-highlight-text"></span>
+      </div>
+      <a id="daily-maps" class="maps-btn" href="#" target="_blank" rel="noreferrer">
+        <span>📍</span> In Google Maps öffnen
+      </a>
+    </div>
+    <div class="empty" id="daily-empty" style="display:none">Noch kein Tipp für heute.</div>
+
+    <div class="btn-row-stack">
+      <button class="btn-sec" id="next-day-btn" onclick="loadDayTrip()">Nächster Tag →</button>
+      <div class="btn-row">
+        <button class="btn-ghost" onclick="showScreen('screen-next')">Weiterreisen ✈</button>
+        <button class="btn-ghost" onclick="showScreen('screen-base')">ℹ Ort</button>
+      </div>
+    </div>
+
+    <div id="history-section" class="history" style="display:none">
+      <div class="history-title">Bisherige Tipps</div>
+      <div id="history-list"></div>
+    </div>
+
+    <div id="daily-error" class="error-msg"></div>
+  </div>
+
+  <!-- SCREEN: NÄCHSTER ORT -->
+  <div id="screen-next" class="screen">
+    <div id="next-badge" class="loc-badge"></div>
+    <p class="intro">Du verlässt diesen Ort. Wohin geht die Reise als nächstes?</p>
+    <div class="input-group">
+      <label class="input-label">Nächster Aufenthaltsort</label>
+      <div class="input-row">
+        <input type="text" id="next-input" placeholder="Neuer Ort in Portugal..." />
+        <button class="btn-main" onclick="startNext()">Weiter →</button>
+      </div>
+    </div>
+    <div id="next-error" class="error-msg"></div>
+    <br>
+    <button class="btn-ghost" onclick="showScreen('screen-daily')">← Zurück</button>
+  </div>
+</div>
+
+<script>
+const DAY_RADIUS = [8, 12, 18, 25, 35, 45, 60, 80, 100, 120];
+let state = { baseLocation: '', baseInfo: null, dayIndex: 0, suggestions: [] };
+
+const SYSTEM = `Du bist ein Reise-Begleiter für eine Reisende in Portugal, die in einem Micro-Camper lebt und längere Zeit an einem Ort bleibt.
+
+Antworte IMMER ausschließlich als gültiges JSON-Objekt ohne Markdown-Backticks, ohne Kommentare, ohne Präambel. Nur das rohe JSON-Objekt.
+
+Format für Ortsvorschlag:
+{"name":"Ortsname","typ":"z.B. Naturschutzgebiet","distanz_km":12,"beschreibung":"2-3 Sätze warum der Ort besonders ist.","highlight":"Konkreter Tipp: beste Tageszeit, besonderes Detail.","google_maps_query":"Suchbegriff für Google Maps z.B. Lagoa Albufeira Portugal"}
+
+Format für Basisort:
+{"typ":"basis","name":"Ortsname","beschreibung":"2-3 Sätze Überblick.","charakter":"Ein Satz Stimmung/Charakter.","umgebung":"Was die Umgebung in 30km bietet."}`;
+
+function saveState() {
+  try { localStorage.setItem('reise-v2', JSON.stringify(state)); } catch(e) {}
+}
+function loadState() {
+  try {
+    const s = JSON.parse(localStorage.getItem('reise-v2') || 'null');
+    if (s && s.baseLocation) { state = s; return true; }
+  } catch(e) {}
+  return false;
+}
+
+async function callClaude(userMsg, loadingMsg) {
+  showLoading(loadingMsg);
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 1000,
+      system: SYSTEM,
+      tools: [{ type: 'web_search_20250305', name: 'web_search' }],
+      messages: [{ role: 'user', content: userMsg }]
+    })
+  });
+  const data = await res.json();
+  const texts = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+  const match = texts.replace(/```json|```/g,'').trim().match(/\{[\s\S]*\}/);
+  if (!match) throw new Error('Kein JSON');
+  return JSON.parse(match[0]);
+}
+
+function showLoading(msg) {
+  document.getElementById('loading-text').textContent = msg || 'Einen Moment...';
+  document.getElementById('loading').classList.add('active');
+}
+function hideLoading() { document.getElementById('loading').classList.remove('active'); }
+function showError(id, msg) { const el = document.getElementById(id); el.textContent = msg; el.classList.add('active'); }
+function clearError(id) { const el = document.getElementById(id); el.textContent = ''; el.classList.remove('active'); }
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+async function startBase() {
+  const loc = document.getElementById('home-input').value.trim();
+  if (!loc) return;
+  clearError('home-error');
+  try {
+    const info = await callClaude(
+      `Ich bin gerade in "${loc}", Portugal angekommen und werde hier eine Weile bleiben. Bitte gib mir eine kurze Beschreibung des Ortes und seiner Umgebung.`,
+      'Ort wird geladen...'
+    );
+    state = { baseLocation: loc, baseInfo: info, dayIndex: 0, suggestions: [] };
+    saveState(); renderBase(); showScreen('screen-base');
+  } catch(e) { showError('home-error', 'Fehler beim Laden – bitte nochmal versuchen.'); }
+  finally { hideLoading(); }
+}
+
+async function startNext() {
+  const loc = document.getElementById('next-input').value.trim();
+  if (!loc) return;
+  clearError('next-error');
+  try {
+    const info = await callClaude(
+      `Ich reise jetzt weiter nach "${loc}", Portugal. Bitte gib mir eine kurze Beschreibung des Ortes und seiner Umgebung.`,
+      'Neuer Ort wird geladen...'
+    );
+    state = { baseLocation: loc, baseInfo: info, dayIndex: 0, suggestions: [] };
+    saveState(); document.getElementById('next-input').value = '';
+    renderBase(); showScreen('screen-base');
+  } catch(e) { showError('next-error', 'Fehler beim Laden – bitte nochmal versuchen.'); }
+  finally { hideLoading(); }
+}
+
+async function loadDayTrip() {
+  clearError('daily-error');
+  const radius = DAY_RADIUS[Math.min(state.dayIndex, DAY_RADIUS.length - 1)];
+  const used = state.suggestions.map(s => s.name).join(', ');
+  try {
+    const s = await callClaude(
+      `Ich bin in "${state.baseLocation}", Portugal. Heute ist Tag ${state.dayIndex + 1} meines Aufenthalts. Schlage mir einen interessanten Ort in ca. ${radius} km Umgebung vor. Bereits vorgeschlagen: ${used || 'noch keine'}. Bitte einen anderen Ort.`,
+      'Ausflugstipp wird gesucht...'
+    );
+    s.day = state.dayIndex + 1;
+    s.radius = radius;
+    state.suggestions.push(s);
+    state.dayIndex += 1;
+    saveState(); renderDaily();
+  } catch(e) { showError('daily-error', 'Fehler beim Laden – bitte nochmal versuchen.'); }
+  finally { hideLoading(); }
+}
+
+function goToDaily() {
+  renderDaily(); showScreen('screen-daily');
+  if (state.suggestions.length === 0) loadDayTrip();
+}
+
+function renderBase() {
+  const i = state.baseInfo;
+  document.getElementById('base-badge').textContent = '📍 ' + state.baseLocation;
+  document.getElementById('base-charakter').textContent = i.charakter || i.typ || '';
+  document.getElementById('base-desc').textContent = i.beschreibung || '';
+  const umg = document.getElementById('base-umgebung');
+  if (i.umgebung) { document.getElementById('base-umgebung-text').textContent = i.umgebung; umg.style.display = 'block'; }
+  else { umg.style.display = 'none'; }
+}
+
+function renderDaily() {
+  document.getElementById('daily-badge').textContent = '📍 ' + state.baseLocation + ' · Tag ' + state.dayIndex;
+  document.getElementById('next-badge').textContent = '📍 ' + state.baseLocation + ' · ' + state.dayIndex + ' Tage';
+  const nextRadius = DAY_RADIUS[Math.min(state.dayIndex, DAY_RADIUS.length - 1)];
+  document.getElementById('next-day-btn').textContent = 'Nächster Tag (≈' + nextRadius + ' km) →';
+
+  const s = state.suggestions[state.suggestions.length - 1];
+  if (s) {
+    document.getElementById('daily-card').style.display = 'block';
+    document.getElementById('daily-empty').style.display = 'none';
+    document.getElementById('daily-day-label').textContent = 'Tag ' + s.day + ' · ~' + s.radius + ' km';
+    document.getElementById('daily-title').textContent = s.name;
+    document.getElementById('daily-type').textContent = s.typ || '';
+    document.getElementById('daily-desc').textContent = s.beschreibung || '';
+    const hl = document.getElementById('daily-highlight');
+    if (s.highlight) { document.getElementById('daily-highlight-text').textContent = s.highlight; hl.style.display = 'block'; }
+    else { hl.style.display = 'none'; }
+    const q = s.google_maps_query || (s.name + ' Portugal');
+    document.getElementById('daily-maps').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+  } else {
+    document.getElementById('daily-card').style.display = 'none';
+    document.getElementById('daily-empty').style.display = 'block';
+  }
+
+  const hist = state.suggestions.slice(0, -1).reverse();
+  const histSec = document.getElementById('history-section');
+  const histList = document.getElementById('history-list');
+  if (hist.length > 0) {
+    histSec.style.display = 'block';
+    histList.innerHTML = hist.map(h => {
+      const q = encodeURIComponent(h.google_maps_query || h.name + ' Portugal');
+      return `<div class="history-item">
+        <span class="h-day">Tag ${h.day}</span>
+        <span class="h-name">${h.name}</span>
+        <span class="h-km">${h.radius} km</span>
+        <a class="h-map" href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank">📍</a>
+      </div>`;
+    }).join('');
+  } else { histSec.style.display = 'none'; }
+}
+
+document.getElementById('home-input').addEventListener('keydown', e => { if(e.key==='Enter') startBase(); });
+document.getElementById('next-input').addEventListener('keydown', e => { if(e.key==='Enter') startNext(); });
+
+// PWA: Service Worker registrieren
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(e => console.log('SW:', e));
+  });
+}
+
+if (loadState()) { renderBase(); renderDaily(); showScreen('screen-daily'); }
+</script>
+</body>
+</html>
